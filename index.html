@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Tablero de retos ambientales - Profe Omar Acosta Henao</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --verde: #1b5e20;
+      --verde-claro: #c8e6c9;
+      --azul: #1565c0;
+      --gris-fondo: #f5f5f5;
+      --gris-borde: #dddddd;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f0f4f8;
+      color: #333;
+    }
+    header {
+      background: linear-gradient(90deg, #1b5e20, #33691e);
+      color: #fff;
+      padding: 16px 20px;
+      text-align: center;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.5rem;
+    }
+    header p {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+    }
+    main {
+      max-width: 1000px;
+      margin: 20px auto;
+      padding: 16px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+      padding: 16px 20px;
+      margin-bottom: 16px;
+    }
+    .badge {
+      display: inline-block;
+      background: var(--verde-claro);
+      color: var(--verde);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+    .intro {
+      font-size: 0.95rem;
+      text-align: justify;
+    }
+    .board-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .level-indicator {
+      font-size: 0.9rem;
+    }
+    .level-pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #e3f2fd;
+      color: var(--azul);
+      font-weight: bold;
+      margin-left: 4px;
+    }
+    .progress {
+      width: 100%;
+      background: #e0e0e0;
+      border-radius: 999px;
+      overflow: hidden;
+      height: 10px;
+      margin-top: 6px;
+    }
+    .progress-inner {
+      height: 100%;
+      width: 0%;
+      background: var(--azul);
+      transition: width 0.3s ease;
+    }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .tile {
+      border-radius: 10px;
+      border: 1px solid var(--gris-borde);
+      background: var(--gris-fondo);
+      padding: 12px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      min-height: 120px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .tile.completed {
+      background: #e8f5e9;
+      border-color: var(--verde);
+    }
+    .tile-locked {
+      background: #eeeeee;
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+    .tile-title {
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+    .tile-desc {
+      font-size: 0.85rem;
+      margin-bottom: 8px;
+    }
+    .tile-footer {
+      font-size: 0.8rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .tile-tag {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid #ccc;
+      font-size: 0.75rem;
+    }
+    .tile-points {
+      font-weight: bold;
+      color: var(--azul);
+      font-size: 0.8rem;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      z-index: 999;
+    }
+    .modal {
+      background: #fff;
+      border-radius: 10px;
+      max-width: 500px;
+      width: 100%;
+      padding: 16px 20px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      animation: fadeIn 0.2s ease-out;
+    }
+    .modal h2 {
+      margin-top: 0;
+      font-size: 1.1rem;
+    }
+    .modal p {
+      font-size: 0.9rem;
+    }
+    .modal-question {
+      margin: 10px 0 6px;
+      font-weight: bold;
+      font-size: 0.9rem;
+    }
+    .modal-options {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .modal-options label {
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .modal-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .modal-footer button {
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--azul);
+      color: #fff;
+      border: none;
+    }
+    .btn-secondary {
+      background: #fff;
+      color: var(--azul);
+      border: 1px solid var(--azul);
+    }
+    .modal-feedback {
+      font-size: 0.85rem;
+      min-height: 18px;
+    }
+    .status-summary {
+      font-size: 0.9rem;
+    }
+    .status-summary strong {
+      color: var(--verde);
+    }
+    footer {
+      text-align: center;
+      font-size: 0.8rem;
+      color: #666;
+      padding: 10px 0 20px;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px);}
+      to { opacity: 1; transform: translateY(0);}
+    }
+    @media (max-width: 600px) {
+      .board {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Tablero de retos ambientales</h1>
+    <p>Actividad gamificada guiada por el docente <strong>Omar Acosta Henao</strong></p>
+  </header>
+  <main>
+    <section class="card">
+      <div class="badge">Instrucciones</div>
+      <p class="intro">
+        Este tablero propone una serie de retos relacionados con el cuidado del ambiente y la economía sostenible en el contexto escolar.
+        Cada casilla presenta una situación y una pregunta. Lee con atención, responde y suma puntos. A medida que avances,
+        desbloquearás nuevos retos. Puedes trabajar esta actividad de manera individual o en equipos, con la orientación del
+        docente <strong>Omar Acosta Henao</strong>.
+      </p>
+    </section>
+
+    <section class="card">
+      <div class="board-header">
+        <div class="status-summary">
+          Retos completados: <strong id="completedCount">0</strong> / <span id="totalTiles">0</span><br />
+          Puntaje total: <strong id="totalPoints">0</strong> puntos
+        </div>
+        <div class="level-indicator">
+          Nivel: <span class="level-pill" id="levelLabel">Explorador</span>
+          <div class="progress">
+            <div class="progress-inner" id="progressLevel"></div>
+          </div>
+        </div>
+      </div>
+      <div class="board" id="board"></div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="modalBackdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <h2 id="modalTitle"></h2>
+      <p id="modalDesc"></p>
+      <div class="modal-question" id="modalQuestion"></div>
+      <div class="modal-options" id="modalOptions"></div>
+      <div class="modal-feedback" id="modalFeedback"></div>
+      <div class="modal-footer">
+        <button class="btn-secondary" id="closeBtn">Cerrar</button>
+        <button class="btn-primary" id="submitBtn">Responder</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Recurso digital desarrollado como apoyo a procesos de educación ambiental
+    y economía sostenible con el docente Omar Acosta Henao.
+  </footer>
+
+  <script>
+    const tilesData = [
+      {
+        id: 1,
+        title: "Aula limpia y responsable",
+        desc: "Al finalizar la clase de ciencias, hay residuos en el aula.",
+        tag: "Residuos",
+        points: 10,
+        locked: false,
+        question: "¿Qué debería hacer el grupo?",
+        options: [
+          {
+            text: "Ignorar los residuos, porque el personal de aseo los recogerá.",
+            correct: false,
+            feedback: "Esta opción delega la responsabilidad. El cuidado del aula es tarea de todos."
+          },
+          {
+            text: "Organizarse rápidamente para separar los residuos reciclables y dejar el aula limpia.",
+            correct: true,
+            feedback: "Excelente. Promueve corresponsabilidad y reciclaje."
+          },
+          {
+            text: "Lanzar todos los residuos en una sola caneca para salir más rápido.",
+            correct: false,
+            feedback: "Se pierde la oportunidad de reciclar y reducir impacto ambiental."
+          }
+        ]
+      },
+      {
+        id: 2,
+        title: "Uso de papel en el colegio",
+        desc: "Se van a entregar copias para una guía de trabajo.",
+        tag: "Consumo responsable",
+        points: 15,
+        locked: false,
+        question: "¿Qué propuesta sería más sostenible?",
+        options: [
+          {
+            text: "Imprimir copias para cada estudiante sin revisar alternativas.",
+            correct: false,
+            feedback: "Genera un alto consumo de papel."
+          },
+          {
+            text: "Compartir copias entre dos estudiantes y complementar con recursos digitales.",
+            correct: true,
+            feedback: "Reduce el consumo de papel y aprovecha herramientas digitales."
+          },
+          {
+            text: "Cancelar la actividad para no gastar papel.",
+            correct: false,
+            feedback: "La solución no es eliminar el aprendizaje, sino hacerlo más sostenible."
+          }
+        ]
+      },
+      {
+        id: 3,
+        title: "Energía en la sala de informática",
+        desc: "Al terminar la clase en la sala de sistemas, varios equipos quedan encendidos.",
+        tag: "Energía",
+        points: 15,
+        locked: false,
+        question: "¿Cuál es la mejor acción?",
+        options: [
+          {
+            text: "Apagar y, si es posible, desconectar los equipos que no se van a usar.",
+            correct: true,
+            feedback: "Ayuda a ahorrar energía y prolongar la vida útil de los equipos."
+          },
+          {
+            text: "Dejar algunos encendidos por si alguien los llega a usar.",
+            correct: false,
+            feedback: "Mantener equipos encendidos sin uso desperdicia energía."
+          },
+          {
+            text: "Cerrar solo algunos programas y dejar todo lo demás igual.",
+            correct: false,
+            feedback: "No garantiza el ahorro de energía necesario."
+          }
+        ]
+      },
+      {
+        id: 4,
+        title: "Proyecto escolar sostenible",
+        desc: "El docente Omar Acosta Henao propone un proyecto de huerta escolar.",
+        tag: "Participación",
+        points: 20,
+        locked: false,
+        question: "¿Qué actitud es más coherente con la economía sostenible?",
+        options: [
+          {
+            text: "Participar activamente, proponiendo ideas para reutilizar materiales y vender algunos productos de la huerta.",
+            correct: true,
+            feedback: "Integra sostenibilidad ambiental y emprendimiento responsable."
+          },
+          {
+            text: "No participar porque es trabajo extra y no da nota.",
+            correct: false,
+            feedback: "Se pierde una oportunidad de aprender haciendo y de generar impacto positivo."
+          },
+          {
+            text: "Asistir al proyecto solo cuando se obligue al grupo.",
+            correct: false,
+            feedback: "La participación por compromiso limita el verdadero aprendizaje."
+          }
+        ]
+      },
+      {
+        id: 5,
+        title: "Cantina escolar",
+        desc: "En la cantina se usan vasos y cubiertos desechables.",
+        tag: "Economía circular",
+        points: 20,
+        locked: false,
+        question: "¿Qué propuesta favorecería la economía circular?",
+        options: [
+          {
+            text: "Incorporar vajilla reutilizable y promover el uso de termos y recipientes personales.",
+            correct: true,
+            feedback: "Reduce residuos y fomenta hábitos sostenibles."
+          },
+          {
+            text: "Seguir usando desechables pero con otros colores.",
+            correct: false,
+            feedback: "Cambiar el color no disminuye el impacto ambiental."
+          },
+          {
+            text: "Eliminar el servicio de alimentos para no generar residuos.",
+            correct: false,
+            feedback: "La clave es transformar el sistema, no cancelar el servicio."
+          }
+        ]
+      },
+      {
+        id: 6,
+        title: "Comunicación digital",
+        desc: "El grupo debe difundir los proyectos ambientales del colegio.",
+        tag: "Difusión",
+        points: 20,
+        locked: false,
+        question: "¿Cuál es la mejor estrategia?",
+        options: [
+          {
+            text: "Crear un blog o sitio web educativo y compartirlo por medios digitales.",
+            correct: true,
+            feedback: "Potencia el alcance y favorece el uso de TIC para la educación ambiental."
+          },
+          {
+            text: "Imprimir volantes para todo el municipio.",
+            correct: false,
+            feedback: "Pueden usarse algunos impresos, pero no es lo más sostenible."
+          },
+          {
+            text: "No difundir nada, solo quienes participaron deben saberlo.",
+            correct: false,
+            feedback: "La difusión es clave para sensibilizar a más personas."
+          }
+        ]
+      }
+    ];
+
+    const boardEl = document.getElementById("board");
+    const completedCountEl = document.getElementById("completedCount");
+    const totalTilesEl = document.getElementById("totalTiles");
+    const totalPointsEl = document.getElementById("totalPoints");
+    const levelLabelEl = document.getElementById("levelLabel");
+    const progressLevelEl = document.getElementById("progressLevel");
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalDesc = document.getElementById("modalDesc");
+    const modalQuestion = document.getElementById("modalQuestion");
+    const modalOptions = document.getElementById("modalOptions");
+    const modalFeedback = document.getElementById("modalFeedback");
+    const closeBtn = document.getElementById("closeBtn");
+    const submitBtn = document.getElementById("submitBtn");
+
+    let currentTileId = null;
+    let selectedOptionIndex = null;
+    let completedTiles = new Set();
+    let totalPoints = 0;
+
+    function renderBoard() {
+      boardEl.innerHTML = "";
+      tilesData.forEach((tile) => {
+        const tileEl = document.createElement("div");
+        tileEl.className = "tile";
+        if (tile.locked) tileEl.classList.add("tile-locked");
+        if (completedTiles.has(tile.id)) tileEl.classList.add("completed");
+
+        tileEl.dataset.id = tile.id;
+
+        const titleEl = document.createElement("div");
+        titleEl.className = "tile-title";
+        titleEl.textContent = tile.title;
+
+        const descEl = document.createElement("div");
+        descEl.className = "tile-desc";
+        descEl.textContent = tile.desc;
+
+        const footerEl = document.createElement("div");
+        footerEl.className = "tile-footer";
+
+        const tagEl = document.createElement("span");
+        tagEl.className = "tile-tag";
+        tagEl.textContent = tile.tag;
+
+        const pointsEl = document.createElement("span");
+        pointsEl.className = "tile-points";
+        pointsEl.textContent = "+" + tile.points + " pts";
+
+        footerEl.appendChild(tagEl);
+        footerEl.appendChild(pointsEl);
+
+        tileEl.appendChild(titleEl);
+        tileEl.appendChild(descEl);
+        tileEl.appendChild(footerEl);
+
+        tileEl.addEventListener("click", () => {
+          if (tile.locked) return;
+          openModal(tile.id);
+        });
+
+        boardEl.appendChild(tileEl);
+      });
+
+      totalTilesEl.textContent = tilesData.length.toString();
+      completedCountEl.textContent = completedTiles.size.toString();
+      totalPointsEl.textContent = totalPoints.toString();
+      updateLevel();
+    }
+
+    function openModal(tileId) {
+      const tile = tilesData.find((t) => t.id === tileId);
+      if (!tile) return;
+
+      currentTileId = tileId;
+      selectedOptionIndex = null;
+      modalFeedback.textContent = "";
+      modalTitle.textContent = tile.title;
+      modalDesc.textContent = tile.desc;
+      modalQuestion.textContent = tile.question;
+
+      modalOptions.innerHTML = "";
+      tile.options.forEach((opt, idx) => {
+        const label = document.createElement("label");
+        const input = document.createElement("input");
+        input.type = "radio";
+        input.name = "tileOption";
+        input.value = idx;
+        input.addEventListener("change", () => {
+          selectedOptionIndex = idx;
+        });
+        label.appendChild(input);
+        label.append(" " + opt.text);
+        modalOptions.appendChild(label);
+      });
+
+      modalBackdrop.style.display = "flex";
+      modalBackdrop.setAttribute("aria-hidden", "false");
+    }
+
+    function closeModal() {
+      modalBackdrop.style.display = "none";
+      modalBackdrop.setAttribute("aria-hidden", "true");
+      modalFeedback.textContent = "";
+      currentTileId = null;
+      selectedOptionIndex = null;
+    }
+
+    function respondToTile() {
+      if (currentTileId === null || selectedOptionIndex === null) {
+        modalFeedback.textContent = "Selecciona una opción para continuar.";
+        modalFeedback.style.color = "#b71c1c";
+        return;
+      }
+      const tile = tilesData.find((t) => t.id === currentTileId);
+      const selected = tile.options[selectedOptionIndex];
+      modalFeedback.textContent = selected.feedback;
+      modalFeedback.style.color = selected.correct ? "#1b5e20" : "#b71c1c";
+
+      if (selected.correct && !completedTiles.has(tile.id)) {
+        completedTiles.add(tile.id);
+        totalPoints += tile.points;
+        completedCountEl.textContent = completedTiles.size.toString();
+        totalPointsEl.textContent = totalPoints.toString();
+        updateLevel();
+        setTimeout(() => {
+          closeModal();
+          renderBoard();
+        }, 900);
+      } else if (!selected.correct) {
+        // si falla, no cierra de inmediato, permite reflexionar y reintentar
+      }
+    }
+
+    function updateLevel() {
+      const total = tilesData.length;
+      const completed = completedTiles.size;
+      const completionRatio = total === 0 ? 0 : completed / total;
+
+      let nivel = "Explorador";
+      if (completionRatio >= 0.8) {
+        nivel = "Líder sostenible";
+      } else if (completionRatio >= 0.4) {
+        nivel = "Agente en acción";
+      }
+
+      levelLabelEl.textContent = nivel;
+      progressLevelEl.style.width = (completionRatio * 100) + "%";
+    }
+
+    closeBtn.addEventListener("click", closeModal);
+    modalBackdrop.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) {
+        closeModal();
+      }
+    });
+    submitBtn.addEventListener("click", respondToTile);
+
+    renderBoard();
+  </script>
+</body>
+</html>
